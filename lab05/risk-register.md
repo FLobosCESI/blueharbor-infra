@@ -21,8 +21,8 @@ Probabilidad e impacto: 1 bajo, 2 medio, 3 alto, 4 crítico. Riesgo = probabilid
 | Activo | Descripción | C | I | A |
 | --- | --- | --- | --- | --- |
 | DC01 | Controlador de dominio `blueharbor.internal`, DNS y recurso de Finance | 3 | 3 | 3 |
-| WEB01 | Servidor Ubuntu 24.04, 10.10.20.20, SSH en el puerto 2220 | 2 | 3 | 3 |
-| WEB02 | Clon enlazado de WEB01, 10.10.20.21, SSH en el puerto 2221 | 2 | 2 | 2 |
+| WEB01 | Servidor FreeBSD 15.1-RELEASE, 10.10.20.20, SSH en el puerto 22 | 2 | 3 | 3 |
+| WEB02 | Clon enlazado de WEB01 (FreeBSD 15.1-RELEASE), 10.10.20.21, SSH en el puerto 22 | 2 | 2 | 2 |
 | SW-DIST | Switch de distribución, gestión en 10.10.99.11 | 2 | 3 | 3 |
 | SW-ACC1 | Switch de acceso de Users, gestión en 10.10.99.12 | 2 | 2 | 3 |
 | SW-ACC2 | Switch de acceso de Admins y Servers, gestión en 10.10.99.13 | 2 | 2 | 3 |
@@ -40,8 +40,10 @@ Ordenado de mayor a menor riesgo.
 | Finance share | 3 | 3 | 2 | Ransomware que cifra el recurso compartido usando una cuenta de usuario legítima | 3 | 4 | 12 | Grupos AGDLP y permisos NTFS por departamento | Copia inmutable fuera de línea, prueba de restauración y filtrado de extensiones con FSRM |
 | SW-DIST | 2 | 3 | 3 | Acceso a la interfaz de gestión desde la VLAN de Users | 3 | 3 | 9 | VLAN 99 dedicada, SSH versión 2 y `login local` | ACL `USERS-IN` que deniega 10.10.30.0/24 hacia 10.10.99.0/24 y `access-class 10` en las líneas vty |
 | Cloud tokens | 3 | 3 | 1 | Token de Vercel o Supabase publicado en el repositorio o en una captura | 2 | 4 | 8 | Ninguno, el Lab 06 todavía no se ha ejecutado | Secrets de Codespaces, `.gitignore` para `*.tfstate` y `*.tfvars`, secret scanning con push protection |
-| WEB01 | 2 | 3 | 3 | Fuerza bruta SSH contra el puerto 2220 desde la red de servidores | 4 | 2 | 8 | `ufw` activo, autenticación por clave y cuenta `opsadmin` con sudo | `fail2ban` con `maxretry = 4`, Suricata sobre la interfaz de servicio y registro de `ufw` |
+| WEB01 | 2 | 3 | 3 | Fuerza bruta SSH contra el puerto 22 desde la red de servidores | 4 | 2 | 8 | PF activo (`block drop in log all`, SSH solo desde 10.10.20.0/24), `MaxAuthTries 3` y `AllowGroups wheel` (*) | `fail2ban` con `maxretry = 4`, Suricata sobre la interfaz de servicio y registro en `pflog` |
 | Git repository | 3 | 3 | 2 | Push no autorizado o reescritura del historial en `main` | 2 | 3 | 6 | Repositorio público y 2FA en la cuenta de GitHub | Ruleset que protege `main`, commits firmados y secret scanning |
+
+(*) Al elaborar el registro se daba por aplicada la autenticación solo por clave. El simulacro del 5.5 demostró que `PasswordAuthentication` y `PermitRootLogin` seguían en `yes`; se corrigieron el 2026-12-02 en WEB01 y WEB02 (ver `incident-report.md` §9.1). Con esa corrección y fail2ban desplegado, la probabilidad de este riesgo baja de 4 a 2 (riesgo residual 4).
 
 ## Lectura del registro
 
