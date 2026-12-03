@@ -1,0 +1,80 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # vercel_project.trackit will be created
+  + resource "vercel_project" "trackit" {
+      + auto_assign_custom_domains                        = true
+      + automatically_expose_system_environment_variables = (known after apply)
+      + build_machine_type                                = (known after apply)
+      + customer_success_code_visibility                  = (known after apply)
+      + directory_listing                                 = (known after apply)
+      + enable_affected_projects_deployments              = (known after apply)
+      + enable_preview_feedback                           = (known after apply)
+      + enable_production_feedback                        = (known after apply)
+      + function_failover                                 = (known after apply)
+      + git_comments                                      = (known after apply)
+      + git_fork_protection                               = true
+      + git_lfs                                           = (known after apply)
+      + git_provider_options                              = (known after apply)
+      + git_repository                                    = {
+          + production_branch = "main"
+          + repo              = "FLobosCESI/blueharbor-infra"
+          + type              = "github"
+        }
+      + id                                                = (known after apply)
+      + manage_deployment_protection                      = true
+      + manage_passport                                   = true
+      + manage_trusted_sources                            = true
+      + name                                              = "bh-trackit-fl"
+      + node_version                                      = (known after apply)
+      + oidc_token_config                                 = {
+          + issuer_mode = "team"
+        }
+      + on_demand_concurrent_builds                       = (known after apply)
+      + passport                                          = (known after apply)
+      + preview_comments                                  = (known after apply)
+      + preview_deployments_disabled                      = (known after apply)
+      + prioritise_production_builds                      = (known after apply)
+      + protected_sourcemaps                              = (known after apply)
+      + resource_config                                   = (known after apply)
+      + root_directory                                    = "trackit"
+      + team_id                                           = (known after apply)
+      + vercel_authentication                             = (known after apply)
+    }
+
+  # vercel_project_environment_variable.version will be created
+  + resource "vercel_project_environment_variable" "version" {
+      + comment                = (known after apply)
+      + custom_environment_ids = (known after apply)
+      + id                     = (known after apply)
+      + key                    = "APP_VERSION"
+      + project_id             = (known after apply)
+      + sensitive              = false
+      + target                 = [
+          + "preview",
+          + "production",
+        ]
+      + team_id                = (known after apply)
+      + value                  = (sensitive value)
+      + value_wo               = (write-only attribute)
+      + visibility             = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + project_id = (known after apply)
+vercel_project.trackit: Creating...
+vercel_project.trackit: Creation complete after 3s [id=prj_W8bitLebnYUZXPb8M5aVNQlOgPnC]
+vercel_project_environment_variable.version: Creating...
+vercel_project_environment_variable.version: Creation complete after 0s [id=1DeTCzvcsZo2fvui]
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+project_id = "prj_W8bitLebnYUZXPb8M5aVNQlOgPnC"

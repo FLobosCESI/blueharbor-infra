@@ -33,6 +33,7 @@ resource "vercel_project_environment_variable" "version" {
   key        = "APP_VERSION"
   value      = "1.1.0"
   target     = ["production", "preview"]
+  sensitive  = false
 }
 
 output "project_id" {
