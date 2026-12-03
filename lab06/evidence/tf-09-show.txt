@@ -1,0 +1,40 @@
+# docker_container.web[0]:
+resource "docker_container" "web" {
+    attach                                      = false
+    bridge                                      = null
+    command                                     = [
+        "nginx",
+        "-g",
+        "daemon off;",
+    ]
+    container_read_refresh_timeout_milliseconds = 15000
+    cpu_set                                     = null
+    cpu_shares                                  = 0
+    domainname                                  = null
+    entrypoint                                  = [
+        "/docker-entrypoint.sh",
+    ]
+    env                                         = []
+    hostname                                    = "20255e7770fe"
+    id                                          = "20255e7770fee2d5d08196e7faa043210f348d074e97986d65b374d15d6063b4"
+    image                                       = "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+    init                                        = false
+    ipc_mode                                    = "private"
+    log_driver                                  = "json-file"
+    logs                                        = false
+    max_retry_count                             = 0
+    memory                                      = 0
+    memory_reservation                          = 0
+    memory_swap                                 = 0
+    must_run                                    = true
+    name                                        = "bh-web-dev-1"
+    network_data                                = [
+        {
+            gateway                   = "172.18.0.1"
+            global_ipv6_address       = null
+            global_ipv6_prefix_length = 0
+            ip_address                = "172.18.0.3"
+            ip_prefix_length          = 16
+            ipv6_gateway              = null
+            mac_address               = "1e:32:f7:73:6b:c4"
+            network_name              = "bh-dev-net"
