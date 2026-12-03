@@ -1,0 +1,43 @@
+vercel_project.trackit: Refreshing state... [id=prj_W8bitLebnYUZXPb8M5aVNQlOgPnC]
+vercel_project_environment_variable.version: Refreshing state... [id=1DeTCzvcsZo2fvui]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # vercel_project.trackit will be updated in-place
+  ~ resource "vercel_project" "trackit" {
+      ~ build_machine_type                                = "basic" -> (known after apply)
+      + framework                                         = "flask"
+      + function_failover                                 = (known after apply)
+      ~ git_provider_options                              = {
+          + consolidated_git_commit_status = (known after apply)
+          ~ create_deployments             = false -> (known after apply)
+          + git_commit_status              = (known after apply)
+          ~ repository_dispatch_events     = false -> (known after apply)
+          + require_verified_commits       = (known after apply)
+        } -> (known after apply)
+        id                                                = "prj_W8bitLebnYUZXPb8M5aVNQlOgPnC"
+        name                                              = "bh-trackit-fl"
+      ~ resource_config                                   = {
+          ~ fluid                     = true -> (known after apply)
+          + function_default_cpu_type = (known after apply)
+          ~ function_default_regions  = [
+              - "iad1",
+            ] -> (known after apply)
+          + function_default_timeout  = (known after apply)
+        } -> (known after apply)
+        # (21 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+vercel_project.trackit: Modifying... [id=prj_W8bitLebnYUZXPb8M5aVNQlOgPnC]
+vercel_project.trackit: Modifications complete after 0s [id=prj_W8bitLebnYUZXPb8M5aVNQlOgPnC]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+project_id = "prj_W8bitLebnYUZXPb8M5aVNQlOgPnC"

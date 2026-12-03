@@ -6,7 +6,9 @@ terraform {
   }
 }
 
-provider "vercel" {} # reads VERCEL_API_TOKEN
+provider "vercel" {
+  team = "team_0jhtEYQIUzJpbUnOxXD0pAFn" # Hobby team blueharbor; token from VERCEL_API_TOKEN
+}
 
 variable "github_repo" {
   type        = string
@@ -20,6 +22,7 @@ variable "initials" {
 resource "vercel_project" "trackit" {
   name           = "bh-trackit-${var.initials}"
   root_directory = "trackit"
+  framework      = "flask"
 
   git_repository = {
     type              = "github"
