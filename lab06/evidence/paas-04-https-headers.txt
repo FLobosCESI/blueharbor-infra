@@ -1,0 +1,3 @@
+HTTP/2 200 
+server: Vercel
+strict-transport-security: max-age=63072000; includeSubDomains; preload
