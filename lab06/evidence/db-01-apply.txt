@@ -1,0 +1,22 @@
+vercel_project.trackit: Refreshing state... [id=prj_W8bitLebnYUZXPb8M5aVNQlOgPnC]
+vercel_project_environment_variable.version: Refreshing state... [id=1DeTCzvcsZo2fvui]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # supabase_project.trackit will be created
+  + resource "supabase_project" "trackit" {
+      + database_password       = (sensitive value)
+      + id                      = (known after apply)
+      + instance_size           = (known after apply)
+      + legacy_api_keys_enabled = (known after apply)
+      + name                    = "bh-trackit-dev"
+      + organization_id         = "ingejpviwffnyduuwssl"
+      + region                  = "eu-west-3"
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+supabase_project.trackit: Creating...

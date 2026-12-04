@@ -1,0 +1,3 @@
+[{"id":"BH-1001","status":"in transit","hub":"Lille","updated_at":"2026-12-04T15:38:52.332232+00:00"}, 
+ {"id":"BH-1002","status":"delivered","hub":"Arras","updated_at":"2026-12-04T15:38:52.332232+00:00"}, 
+ {"id":"BH-1003","status":"at warehouse","hub":"WH1","updated_at":"2026-12-04T15:38:52.332232+00:00"}]

@@ -1,0 +1,57 @@
+supabase_project.trackit: Refreshing state... [id=eundcddowlikatafamgr]
+vercel_project.trackit: Refreshing state... [id=prj_W8bitLebnYUZXPb8M5aVNQlOgPnC]
+vercel_project_environment_variable.version: Refreshing state... [id=1DeTCzvcsZo2fvui]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # vercel_project_environment_variable.sb_key will be created
+  + resource "vercel_project_environment_variable" "sb_key" {
+      + comment                = (known after apply)
+      + custom_environment_ids = (known after apply)
+      + id                     = (known after apply)
+      + key                    = "SUPABASE_KEY"
+      + project_id             = "prj_W8bitLebnYUZXPb8M5aVNQlOgPnC"
+      + sensitive              = true
+      + target                 = [
+          + "preview",
+          + "production",
+        ]
+      + team_id                = (known after apply)
+      + value                  = (sensitive value)
+      + value_wo               = (write-only attribute)
+      + visibility             = (known after apply)
+    }
+
+  # vercel_project_environment_variable.sb_url will be created
+  + resource "vercel_project_environment_variable" "sb_url" {
+      + comment                = (known after apply)
+      + custom_environment_ids = (known after apply)
+      + id                     = (known after apply)
+      + key                    = "SUPABASE_URL"
+      + project_id             = "prj_W8bitLebnYUZXPb8M5aVNQlOgPnC"
+      + sensitive              = false
+      + target                 = [
+          + "preview",
+          + "production",
+        ]
+      + team_id                = (known after apply)
+      + value                  = (sensitive value)
+      + value_wo               = (write-only attribute)
+      + visibility             = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+vercel_project_environment_variable.sb_url: Creating...
+vercel_project_environment_variable.sb_key: Creating...
+vercel_project_environment_variable.sb_key: Creation complete after 1s [id=1x0RDBLEU9S4nHHZ]
+vercel_project_environment_variable.sb_url: Creation complete after 1s [id=9uPOzzCyFHZe7MQY]
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+project_id = "prj_W8bitLebnYUZXPb8M5aVNQlOgPnC"
