@@ -58,6 +58,39 @@ UFS sobre GPT, disco `ada0`:
 
 `base-hardened` es la base para el clon enlazado que crea WEB02 en el Exercise 4.2.
 
+### Vista cloud (Lab 06)
+
+```
+ PC (Git Bash) ──gh codespace ssh──> Codespace "humble yodel"
+                                      │  repo blueharbor-infra
+                                      │  Terraform 1.17 (state local)
+                                      │  secrets: VERCEL_API_TOKEN, SUPABASE_ACCESS_TOKEN
+                                      ├──API──> Vercel  (equipo blueharbor, Hobby)
+                                      │          proyecto bh-trackit-fl, root trackit/, Flask
+                                      └──API──> Supabase (org blueharbor, Free)
+                                                 proyecto bh-trackit-dev, eu-west-3 (París)
+
+ GitHub (main) ──push──> Vercel: build y despliegue de producción
+ GitHub (otra rama) ──push──> Vercel: despliegue de preview
+```
+
+| Componente | Modelo | Gestionado con |
+|---|---|---|
+| Codespace | Entorno de trabajo (PaaS de desarrollo) | GitHub |
+| `bh-trackit-fl` | PaaS web | Terraform `cloud/platform/main.tf` |
+| `bh-trackit-dev` | Postgres gestionado (DBaaS) | Terraform `cloud/platform/main.tf` |
+| Variables `APP_VERSION`, `SUPABASE_URL`, `SUPABASE_KEY` | Configuración de Vercel | Terraform (`SUPABASE_KEY` como `sensitive`) |
+
+### Flujo de una petición de TrackIt
+
+1. El cliente pide `https://<dominio de producción>/api/shipments/BH-1002` por HTTPS.
+2. La red de Vercel termina TLS y entrega la petición a la función Python que ejecuta `trackit/app.py` (Flask).
+3. La app llama a la API REST de Supabase (`https://<ref>.supabase.co/rest/v1/...`) con la clave **anon**, leída de `SUPABASE_KEY`.
+4. Postgres aplica la política RLS: `anon` solo puede leer; un INSERT anónimo se rechaza (`lab06/evidence/db-04-insert-refused.txt`).
+5. La app devuelve el envío en JSON, o 404 si no existe (`BH-0000`, `db-07-api-404.txt`).
+
+`/health` responde la versión de `APP_VERSION` sin tocar la base de datos.
+
 ## Operations
 
 ### Acceso SSH a WEB01
@@ -142,6 +175,24 @@ Todo se guarda en un único fichero fechado (`/root/incident-AAAAMMDD.txt`). Los
 
 **Nota de shell:** la shell de root es `tcsh`. Antes de pegar bloques con `for`, `2>&1`, `2>/dev/null` o `[...]`, ejecutar `sh`.
 
+### Desplegar TrackIt (Lab 06)
+
+- **Producción:** commit y `git push` a `main`. Vercel construye y publica solo. Comprobar con `curl -s https://<dominio>/health`.
+- **Preview:** push a cualquier otra rama (ejemplo: `preview-heading`). Vercel da una URL propia; producción no cambia.
+- **Volver atrás:** en Vercel → Deployments, *Promote to Production* sobre el despliegue anterior, o `git revert` y push.
+
+### Cambiar un ajuste (Lab 06)
+
+Los ajustes de Vercel y Supabase se cambian en Terraform, no en el panel web.
+
+1. Desde Git Bash: `gh codespace ssh`, luego `cd /workspaces/blueharbor-infra/cloud/platform && git pull`.
+2. Exportar las variables de sesión (`TF_VAR_supabase_org`, `TF_VAR_db_password` desde `~/bh-db-password`, `TF_VAR_supabase_key`). Ver `lab06/iac.md`.
+3. Editar `main.tf` (ejemplo: el valor de `APP_VERSION`).
+4. `terraform plan -input=false $V` y revisar que solo cambia lo esperado.
+5. `terraform apply -input=false $V`.
+6. Las variables de entorno de Vercel solo llegan a los **despliegues nuevos**: hacer un redeploy (o un push) y comprobar `/health`.
+7. Commit de `main.tf` (nunca de `terraform.tfstate`, `*.tfvars` ni la contraseña), y `gh codespace stop` al terminar.
+
 ## Risks
 
 ### Hallazgos de Lynis no corregidos (Lab 03)
@@ -204,3 +255,14 @@ Verificación en ambos hosts: `sshd -T` devuelve `permitrootlogin no`, `password
 WEB02 heredó el mismo fallo al clonarse. Antes de corregirlo se comprobó que tenía la misma clave autorizada (`SHA256:Ea886jkVImhvrhMCCKMQn1ticUg9zwGrgcYZ8DSMlyI opsadmin@WEB01`, RSA 4096) con permisos `600` y `.ssh` en `700`, porque hasta ese momento se accedía a WEB02 con contraseña. Desde el 2026-12-02 se accede a WEB02 con `web01.ppk`, igual que a WEB01.
 
 Lección: el índice de Lynis (60 → 66) y la documentación del Lab 03 daban por aplicado un control que no lo estaba. La configuración se verifica con `sshd -T`, no leyendo ficheros.
+
+### Riesgos cloud (Lab 06)
+
+| Riesgo | Impacto | Control |
+|---|---|---|
+| Cuota de Codespaces agotada (GitHub Free: 120 núcleo-hora y 15 GB-mes) | Sin entorno de Terraform hasta el mes siguiente | Límite de gasto en US$0, parada a los 30 min de inactividad, `gh codespace stop` al final de cada sesión. Uso de diciembre: ≈ US$0.56 bruto, US$0 facturado (`lab06/usage.md`) |
+| Pausa del proyecto Supabase Free tras una semana sin actividad | La API de TrackIt falla en la consulta de envíos; `/health` sigue respondiendo | Reanudar desde el panel de Supabase. Para producción, plan Pro (`lab06/usage.md`) |
+| Vercel Hobby es de uso no comercial | No se puede usar para clientes reales | Pasar a Pro antes de cualquier uso con clientes |
+| Fuga de tokens (Vercel, Supabase) | Control total de los proyectos con los permisos del token | Solo en secrets de Codespaces, limitados al repo; permisos mínimos; caducidad de 30 días; revocar al cerrar el lab. Un token se vio en pantalla durante el lab y se eliminó |
+| Fuga de la clave `service_role` | Salta el RLS, lectura y escritura total | TrackIt usa solo la clave `anon`; `service_role` no está en Vercel ni en Git (comprobado con `git grep`) |
+| Estado de Terraform solo dentro del Codespace | Si se borra el Codespace, se pierde el state y Terraform deja de conocer los recursos | No borrar el Codespace hasta la C.4; si ocurre, `terraform import` (procedimiento en `lab06/iac.md` y `paas.md`). Backend remoto como mejora |
