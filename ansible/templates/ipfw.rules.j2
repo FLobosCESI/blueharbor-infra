@@ -1,0 +1,13 @@
+# Managed by Ansible - do not edit by hand
+add 200 check-state
+add 250 allow tcp from any to any established
+add 300 allow tcp from me to any setup keep-state
+add 310 allow udp from me to any keep-state
+add 320 allow icmp from me to any keep-state
+add 400 allow icmp from 10.10.20.0/24 to me icmptypes 0,3,8,11
+add 500 allow tcp from 10.10.20.0/24 to me 22,80 setup
+{% if inventory_hostname == 'web01' %}
+add 510 allow tcp from 10.10.20.0/24 to me 514,3000,9090 setup
+{% endif %}
+add 600 allow tcp from 10.10.20.20 to me 9100 setup
+add 65000 deny ip from any to any

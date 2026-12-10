@@ -7,13 +7,15 @@ Se actualiza al cierre de cada lab.
 
 ### Máquinas virtuales
 
-| VM | Rol | Sistema | IP | Estado |
-|---|---|---|---|---|
-| DC01 | Controlador de dominio, DNS | Windows Server 2022 | 10.10.20.10 | Operativa |
-| WEB01 | Servidor web y aplicación TrackIt | FreeBSD 15.1-RELEASE-amd64 | 10.10.20.20 | Operativa, endurecida |
-| WEB02 | Servidor web secundario, atacante en los simulacros del Lab 05 | FreeBSD 15.1-RELEASE-amd64 (clon de WEB01) | 10.10.20.21 (em0), 172.16.30.21 (em1) | Operativa |
+Estado desde el 2026-12-10. Las VMs originales se perdieron al migrarlas a un HDD externo (D-25, `lab07/orchestration.md`) y se reconstruyeron.
 
-Dominio: `blueharbor.internal`. Hipervisor: VMware Workstation sobre Windows.
+| VM | Rol | Sistema | IP | RAM | Estado |
+|---|---|---|---|---|---|
+| WEB01 | Nodo de control Ansible, web, Prometheus, Grafana, colector rsyslog | GhostBSD 26.3 (FreeBSD 15.1-RELEASE-p6), escritorio desactivado | 10.10.20.20 | 4 GB | Operativa |
+| WEB02 | Web, emisor de logs | Clon completo de WEB01 | 10.10.20.21 | 2 GB | Operativa |
+| DC01 | Controlador de dominio, DNS | Windows Server 2022 | 10.10.20.10 | — | **Eliminada, no se recrea.** El único uso restante (iSCSI en el Lab 08) se hace con WEB02, alternativa prevista por el workbook |
+
+Hipervisor: VMware Workstation sobre Windows. WEB01 y WEB02 están en el disco interno del anfitrión (`C:\Users\Felipe\Documents\Virtual Machines\`); las VMs nuevas de labs siguientes (STOR01) van al HDD externo `D:\VMs\`. Usuario de administración `opsadmin` (grupo `wheel`, shell bash); la configuración de los dos hosts se aplica con Ansible desde WEB01 (`ansible/`).
 
 ### Red
 
@@ -30,6 +32,8 @@ El acceso SSH desde el anfitrión es directo a 10.10.20.20:22 y 10.10.20.21:22. 
 
 ### Seguridad de red y detección (Lab 05)
 
+> **Histórico.** Estos controles se aplicaron en las VMs originales y **no existen en las reconstruidas** (ver Riesgos). Hoy el firewall es ipfw gestionado por Ansible (`ansible/templates/ipfw.rules.j2`).
+
 | Control | Host | Configuración |
 |---|---|---|
 | PF | WEB01, WEB02 | `block drop in log all`; entrada permitida solo para ssh, http e icmp desde 10.10.20.0/24; registro en `/var/log/pflog` |
@@ -38,6 +42,8 @@ El acceso SSH desde el anfitrión es directo a 10.10.20.20:22 y 10.10.20.21:22. 
 | ACL `USERS-IN` y ACL 10 | R-HQ, switches | Users sin acceso a Admins ni Management; SSH a los switches solo desde Admins (`lab05/segmentation.md`) |
 
 ### Almacenamiento y particionado de WEB01
+
+> **Histórico** (VM original). Las VMs reconstruidas usan ZFS (`zfs_enable=YES`), disco de 30 GB.
 
 UFS sobre GPT, disco `ada0`:
 
@@ -50,6 +56,8 @@ UFS sobre GPT, disco `ada0`:
 `/home`, `/tmp` y `/var` viven dentro de `ada0p2`; no hay particiones separadas.
 
 ### Snapshots
+
+> **Histórico.** Estos snapshots se perdieron con las VMs originales.
 
 | Snapshot | VM | UUID | Contenido |
 |---|---|---|---|
@@ -91,15 +99,48 @@ UFS sobre GPT, disco `ada0`:
 
 `/health` responde la versión de `APP_VERSION` sin tocar la base de datos.
 
+### Automatización, monitoreo y logs (Lab 07)
+
+```
+                       Anfitrión 10.10.20.1 (PuTTY, navegador)
+                          |  22        |  3000 (Grafana)   |  9090 (Prometheus)
+                          v            v                   v
+  +-------------------------------- WEB01 10.10.20.20 -------------------------------+
+  | Ansible (~/ansible) --SSH 22 / local-->  web01, web02                             |
+  | Prometheus :9090  --scrape 15s-->  node_exporter :9100 (web01 y web02)           |
+  | Grafana :3000  --consulta-->  Prometheus  (dashboard "BlueHarbor servers",       |
+  |                                            alerta "CPU usage (%)" > 80 % 2 min)  |
+  | rsyslog imtcp :514  -->  /var/log/remote/<host>/<programa>.log                   |
+  +-----------------------------------------------------------------------------------+
+                          ^ 514/tcp (cola LinkedList)        ^ 9100 (solo desde .20)
+                          |                                  |
+  +-------------------------------- WEB02 10.10.20.21 -------------------------------+
+  | nginx :80   node_exporter :9100   rsyslog omfwd --> 10.10.20.20:514               |
+  +-----------------------------------------------------------------------------------+
+```
+
+| Puerto | Host | Abierto a | Regla ipfw |
+|---|---|---|---|
+| 22, 80/tcp | web01, web02 | 10.10.20.0/24 | `500` |
+| 514, 3000, 9090/tcp | web01 | 10.10.20.0/24 | `510` (solo se genera para web01) |
+| 9100/tcp | web01, web02 | solo 10.10.20.20 | `600` |
+| resto | — | bloqueado | `65000 deny` |
+
+Flujo de métricas: node_exporter expone `/metrics` en cada host; Prometheus las recoge cada 15 s; Grafana las consulta y evalúa la regla de alerta cada minuto.
+
+Flujo de logs: los programas de WEB02 escriben en `/var/run/log`; rsyslog las guarda en local y las reenvía por TCP a WEB01, que las separa por host y programa. Si WEB01 no responde, WEB02 las retiene en cola y las entrega al volver.
+
 ## Operations
 
 ### Acceso SSH a WEB01
 
 Procedimiento para administrar WEB01 desde el portátil.
 
-1. Abrir PuTTY contra 10.10.20.20, puerto 22, clave `web01.ppk`, usuario `opsadmin` (en VMware la conexión es directa; el puerto 2220 era el reenvío de VirtualBox).
-2. Ejecutar `su -` e introducir la contraseña de root para obtener la shell de root.
-3. Alternativa desde Git Bash o PowerShell: `ssh web01`, que usa el alias de `~/.ssh/config` (HostName 127.0.0.1, Port 2220, User opsadmin, clave ed25519 sin contraseña).
+1. Abrir la sesión guardada **WEB01** de PuTTY: 10.10.20.20, puerto 22, usuario `opsadmin`, clave `opsadmin_WEB01.ppk` (RSA 4096, con passphrase). La sesión **WEB02** es igual con 10.10.20.21.
+2. Para tareas de root, `sudo` con la contraseña de opsadmin (`%wheel ALL=(ALL:ALL) ALL` en `/usr/local/etc/sudoers.d/wheel`).
+3. Entre servidores: WEB01 entra a WEB02 con su propia clave ed25519 (`~/.ssh/id_ed25519`), que es la que usa Ansible.
+
+> Desde la reconstrucción del 2026-12-10 lo que sigue en esta sección describe las VMs originales: el hardening de sshd todavía no se ha vuelto a aplicar (ver Riesgos).
 
 Reglas activas en `/etc/ssh/sshd_config`: `PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin no`, `MaxAuthTries 3`, `AllowGroups wheel`. Se verifican con `sshd -T`, no leyendo ficheros.
 
@@ -193,6 +234,43 @@ Los ajustes de Vercel y Supabase se cambian en Terraform, no en el panel web.
 6. Las variables de entorno de Vercel solo llegan a los **despliegues nuevos**: hacer un redeploy (o un push) y comprobar `/health`.
 7. Commit de `main.tf` (nunca de `terraform.tfstate`, `*.tfvars` ni la contraseña), y `gh codespace stop` al terminar.
 
+### Desplegar un cambio con Ansible (Lab 07)
+
+Todo se hace en WEB01, en `~/ansible`, como opsadmin. `-K` pide la contraseña de sudo.
+
+| Qué | Comando |
+|---|---|
+| Configuración web (nginx, node_exporter, ipfw) | `ansible-playbook web.yml -K` |
+| Ensayo sin cambios | `ansible-playbook web.yml -K --check --diff` |
+| Nueva versión, servidor a servidor, parando al primer fallo | `ansible-playbook rolling.yml -K -e trackit_version=1.2.0` |
+| Prometheus y Grafana | `ansible-playbook monitoring.yml -K` |
+| rsyslog | `ansible-playbook logging.yml -K` |
+| Comprobar que todo responde | `ansible all -m ping` |
+
+Reglas:
+
+1. Se edita la plantilla o el playbook, nunca el fichero en el servidor. Las cabeceras dicen `Managed by Ansible`: un cambio a mano se pierde en la siguiente ejecución.
+2. Primero `--check --diff`, después la ejecución real y luego una segunda ejecución, que debe dar `changed=0`.
+3. Las plantillas de ipfw, Prometheus y rsyslog llevan `validate`: si tienen un error, Ansible no las instala.
+4. Al terminar, copiar `~/ansible` al repo (`ansible/`) y hacer commit.
+
+### Leer el dashboard (Lab 07)
+
+- Grafana: `http://10.10.20.20:3000`, usuario `admin` (contraseña fuera del repo). Dashboard **BlueHarbor servers**, panel **CPU usage (%)**: una línea por servidor, en porcentaje de CPU ocupada.
+- Las líneas verticales punteadas del panel son los cambios de estado de la alerta: amarilla = *Pending* (supera el 80 %), roja = *Firing* (lleva 2 min por encima), verde/azul = vuelta a *Normal*.
+- Alerting → Alert rules → **CPU usage (%)** (carpeta `BlueHarbor`, grupo `cpu`): pestaña *Instances* para el estado actual de cada servidor e *History* para las transiciones.
+- Si un servidor desaparece del panel: `http://10.10.20.20:9090/targets`. Un target en DOWN es que node_exporter está parado (`ansible-playbook web.yml -K` lo vuelve a arrancar) o que ipfw bloquea el 9100.
+
+### Dónde están los logs (Lab 07)
+
+| Qué | Dónde |
+|---|---|
+| Logs de WEB02, centralizados | WEB01: `/var/log/remote/web02.blueharbor.internal/<programa>.log` |
+| Logs locales de cada host | `/var/log/messages`, `/var/log/auth.log` (SSH y sudo), `/var/log/security`, `/var/log/cron` |
+| Búsquedas preparadas | `lab07/logging.md`: SSH fallido, avisos de bh-health y uso de sudo |
+
+Los ficheros son de root: `sudo grep …` o `sudo tail -f …`. FreeBSD no tiene `journalctl`.
+
 ## Risks
 
 ### Hallazgos de Lynis no corregidos (Lab 03)
@@ -266,3 +344,15 @@ Lección: el índice de Lynis (60 → 66) y la documentación del Lab 03 daban p
 | Fuga de tokens (Vercel, Supabase) | Control total de los proyectos con los permisos del token | Solo en secrets de Codespaces, limitados al repo; permisos mínimos; caducidad de 30 días; revocar al cerrar el lab. Un token se vio en pantalla durante el lab y se eliminó |
 | Fuga de la clave `service_role` | Salta el RLS, lectura y escritura total | TrackIt usa solo la clave `anon`; `service_role` no está en Vercel ni en Git (comprobado con `git grep`) |
 | Estado de Terraform solo dentro del Codespace | Si se borra el Codespace, se pierde el state y Terraform deja de conocer los recursos | No borrar el Codespace hasta la C.4; si ocurre, `terraform import` (procedimiento en `lab06/iac.md` y `paas.md`). Backend remoto como mejora |
+
+### Riesgos tras la reconstrucción y el Lab 07
+
+| Riesgo | Impacto | Acción |
+|---|---|---|
+| **Los controles del Lab 05 no existen en las VMs nuevas**: sshd acepta contraseña (`keyboard-interactive`, comprobado con `ssh intruso@10.10.20.21`), sin fail2ban, sin Suricata | Fuerza bruta por SSH desde la VLAN sin detección ni bloqueo | Volver a aplicar el hardening de sshd (`PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin no`, `MaxAuthTries 3`) con un playbook, y reinstalar fail2ban sobre ipfw. Hasta entonces, riesgo **abierto** |
+| La alerta de CPU no avisa a nadie (contact point vacío) | Un *Firing* solo se ve si alguien mira Grafana | Configurar un contact point (correo o webhook) |
+| 514/tcp sin cifrar ni autenticar, abierto a toda la VLAN | Cualquier host de 10.10.20.0/24 puede inyectar logs falsos en el colector | Limitar la regla `510` a .21 o usar TLS en rsyslog |
+| Cola de logs en memoria en WEB02 | Si WEB02 se reinicia con el colector caído, se pierden los mensajes pendientes | `queue.filename` y `queue.saveOnShutdown` |
+| Todo el monitoreo y los logs en WEB01 | Si cae WEB01 se pierden métricas, alertas e histórico de logs | Aceptado en el lab; en producción, un host de monitoreo aparte |
+| Rolling update despliega antes de comprobar | Un host que falla queda con la versión nueva sin verificar (`lab07/orchestration.md`) | `pre_tasks` de comprobación y `block`/`rescue` con vuelta atrás |
+| El proyecto de Ansible vive en WEB01 | Si se pierde WEB01 antes del commit, se pierde la automatización | Copiarlo a `ansible/` en el repo al terminar cada sesión |

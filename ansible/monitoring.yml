@@ -1,0 +1,29 @@
+- name: Monitoring on the control node
+  hosts: web01
+  become: true
+  tasks:
+    - name: Install Prometheus and Grafana
+      community.general.pkgng:
+        name: [prometheus, grafana]
+        state: present
+
+    - name: Configure Prometheus scrape targets
+      ansible.builtin.template:
+        src: templates/prometheus.yml.j2
+        dest: /usr/local/etc/prometheus.yml
+        mode: "0644"
+        validate: /usr/local/bin/promtool check config %s
+      notify: Restart prometheus
+
+    - name: Ensure Prometheus and Grafana are running
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop: [prometheus, grafana]
+
+  handlers:
+    - name: Restart prometheus
+      ansible.builtin.service:
+        name: prometheus
+        state: restarted

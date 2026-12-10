@@ -1,0 +1,34 @@
+- name: Centralised logging with rsyslog
+  hosts: web
+  become: true
+  tasks:
+    - name: Install rsyslog
+      community.general.pkgng:
+        name: rsyslog
+        state: present
+
+    - name: Deploy rsyslog configuration (collector on web01, forwarder elsewhere)
+      ansible.builtin.template:
+        src: templates/rsyslog.conf.j2
+        dest: /usr/local/etc/rsyslog.conf
+        mode: "0644"
+        validate: /usr/local/sbin/rsyslogd -N1 -f %s
+      notify: Restart rsyslogd
+
+    - name: Stop and disable the base syslogd
+      ansible.builtin.service:
+        name: syslogd
+        state: stopped
+        enabled: false
+
+    - name: Ensure rsyslogd is running
+      ansible.builtin.service:
+        name: rsyslogd
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart rsyslogd
+      ansible.builtin.service:
+        name: rsyslogd
+        state: restarted

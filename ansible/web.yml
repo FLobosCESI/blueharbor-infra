@@ -1,0 +1,51 @@
+- name: Configure the BlueHarbor web tier
+  hosts: web
+  become: true
+  vars:
+    trackit_version: "1.0.0"
+  tasks:
+    - name: Install packages
+      community.general.pkgng:
+        name: [nginx, node_exporter]
+        state: present
+
+    - name: Deploy the status page
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: /usr/local/www/nginx/index.html
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Deploy ipfw rules (node_exporter from WEB01 only)
+      ansible.builtin.template:
+        src: templates/ipfw.rules.j2
+        dest: /etc/ipfw.rules
+        mode: "0600"
+      notify: Restart ipfw
+
+    - name: Use the custom ipfw rules file
+      community.general.sysrc:
+        name: "{{ item.name }}"
+        value: "{{ item.value }}"
+      loop:
+        - { name: firewall_enable, value: "YES" }
+        - { name: firewall_type, value: "/etc/ipfw.rules" }
+      notify: Restart ipfw
+
+    - name: Ensure nginx and node_exporter are running
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop: [nginx, node_exporter]
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+
+    - name: Restart ipfw
+      ansible.builtin.service:
+        name: ipfw
+        state: restarted

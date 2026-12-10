@@ -1,0 +1,21 @@
+# Managed by Ansible - do not edit by hand
+module(load="imuxsock" SysSock.Name="/var/run/log")
+input(type="imuxsock" Socket="/var/run/logpriv")
+module(load="imklog")
+{% if inventory_hostname == 'web01' %}
+module(load="imtcp")
+input(type="imtcp" port="514")
+template(name="PerHost" type="string" string="/var/log/remote/%HOSTNAME%/%PROGRAMNAME%.log")
+if $inputname == "imtcp" then {
+    action(type="omfile" dynaFile="PerHost" dirCreateMode="0750" fileCreateMode="0640")
+    stop
+}
+{% endif %}
+*.notice;authpriv.none;kern.debug;lpr.info;mail.crit;news.err  /var/log/messages
+security.*                                                     /var/log/security
+auth.info;authpriv.info                                        /var/log/auth.log
+cron.*                                                         /var/log/cron
+{% if inventory_hostname != 'web01' %}
+*.* action(type="omfwd" target="10.10.20.20" port="514" protocol="tcp"
+           queue.type="LinkedList" action.resumeRetryCount="-1")
+{% endif %}
