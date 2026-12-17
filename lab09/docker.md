@@ -26,3 +26,27 @@
 - In the original WEB02 scenario the port stays reachable because Docker inserts
   its own rules in the DOCKER chain of iptables/nftables, evaluated before ufw,
   so publishing with -p opens the port without ufw authorising it.
+## Exercise 9.2 · Compose a multi-container stack
+
+`trackit/compose.yaml` runs TrackIt (`trackit:1.1.0`) with Redis (`redis:7-alpine`).
+The web service sets `APP_VERSION=1.1.0` and `REDIS_HOST=cache`, publishes port
+`8000:8000`, depends on `cache`, and uses `restart: unless-stopped`. Redis stores
+`/data` in the named volume `redis-data` and enables AOF with
+`redis-server --appendonly yes`.
+
+### Visit counter and persistence
+
+The counter was verified at `visits: 1`, `2`, `3`, and `4`. After
+`docker compose down` followed by `docker compose up -d`, it continued at
+`visits: 5`, confirming the Redis data survived because the named volume was kept.
+
+After `docker compose down -v` followed by `docker compose up -d`, it returned to
+`visits: 1`, because `-v` removed the named volume and its data.
+
+### Restart policy
+
+The `docker exec trackit-web-1 kill 1` test could not run: the container did not
+have a `kill` executable available in its `PATH`. `docker kill trackit-web-1`
+was then used from the Codespace, but it is a manual stop and does not trigger
+`restart: unless-stopped`. Therefore, this test did not demonstrate an automatic
+restart or a `restarts=1` result.
