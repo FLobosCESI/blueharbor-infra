@@ -226,4 +226,4 @@ El inventario y la priorización están en `capstone/findings.md`. Incluir las e
 
 ## Costs
 
-Pendiente de C.4. Documentar crédito/uso observado, recursos retirados y fecha de teardown en `dossier/costs.md`, según la evidencia de `lab06/usage.md` y el checklist del workbook. No incluir secretos ni inventar montos.
+Cerrado en C.4 (teardown 2026-12-23): crédito/uso observado, recursos retirados, verificación de dashboards y revocación de credenciales en `dossier/costs.md`. Línea base y cierre del Lab 06 en `lab06/usage.md`. Sin secretos ni montos inventados.
