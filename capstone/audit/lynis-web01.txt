@@ -1,0 +1,537 @@
+  Hardening index : 66 [#############       ]
+root@web01:~ # grep -E "\[(WARNING|SUGGESTION)\]" /root/lynis-web01.txt | head -30
+root@web01:~ # cat /root/lynis-web01.txt
+
+[ Lynis 3.1.7 ]
+
+################################################################################
+  Lynis comes with ABSOLUTELY NO WARRANTY. This is free software, and you are
+  welcome to redistribute it under the terms of the GNU General Public License.
+  See the LICENSE file for details about using this software.
+
+  2007-2025, CISOfy - https://cisofy.com/lynis/
+  Enterprise support available (compliance, plugins, interface and tools)
+################################################################################
+
+
+[+] Initializing program
+------------------------------------
+  - Detecting OS...                                           [ DONE ]
+  - Checking profiles...                                      [ DONE ]
+
+  ---------------------------------------------------
+  Program version:           3.1.7
+  Operating system:          FreeBSD
+  Operating system name:     FreeBSD
+  Operating system version:  15.1-RELEASE-p6
+  End-of-life:               UNKNOWN
+  Kernel version:            GENERIC
+  Hardware platform:         amd64
+  Hostname:                  web01
+  ---------------------------------------------------
+  Profiles:                  /usr/local/etc/lynis/default.prf
+  Log file:                  /var/log/lynis.log
+  Report file:               /var/log/lynis-report.dat
+  Report version:            1.0
+  Plugin directory:          /usr/local/share/lynis/plugins
+  ---------------------------------------------------
+  Auditor:                   [Not Specified]
+  Language:                  en
+  Test category:             all
+  Test group:                all
+  ---------------------------------------------------
+  - Program update status...                                  [ NO UPDATE ]
+
+      ===============================================================================
+        Lynis might be outdated
+      ===============================================================================
+
+        Current version is more than 6 months old
+        This version might be Please check if there is a more recent version available.
+
+        Please check if there is a more recent version available.
+
+        Download locations:
+
+        Packages (DEB/RPM) -  https://packages.cisofy.com/
+        Website (TAR)      -  https://cisofy.com/downloads/
+        GitHub             -  https://github.com/CISOfy/lynis
+
+      ===============================================================================
+
+
+[+] System tools
+------------------------------------
+  - Scanning available tools...
+  - Checking system binaries...
+
+[+] Plugins (phase 1)
+------------------------------------
+ Note: plugins have more extensive tests and may take several minutes to complete
+
+  - Plugins enabled                                           [ NONE ]
+
+[+] Boot and services
+------------------------------------
+  - Service Manager                                           [ bsdrc ]
+  - Checking presence FreeBSD loader                          [ FOUND ]
+  - Checking services at startup (service/rc.conf)            [ DONE ]
+      Result: found 41 services/options set
+
+[+] Kernel
+------------------------------------
+  - Checking active kernel modules
+    Found 9 kernel modules                                    [ DONE ]
+
+[+] Memory and Processes
+------------------------------------
+  - Searching for dead/zombie processes                       [ NOT FOUND ]
+  - Searching for IO waiting processes                        [ NOT FOUND ]
+
+[+] Users, Groups and Authentication
+------------------------------------
+  - Administrator accounts                                    [ OK ]
+  - Unique UIDs                                               [ OK ]
+  - Checking chkgrp tool                                      [ FOUND ]
+    - Checking consistency of /etc/group file                 [ OK ]
+  - Login shells                                              [ WARNING ]
+  - Unique group IDs                                          [ OK ]
+  - Unique group names                                        [ OK ]
+  - Password hashing methods                                  [ OK ]
+  - Query system users (non daemons)                          [ DONE ]
+  - NIS+ authentication support                               [ NOT ENABLED ]
+  - NIS authentication support                                [ ENABLED ]
+  - Sudoers file(s)                                           [ FOUND ]
+    - Permissions for directory: /usr/local/etc/sudoers.d     [ WARNING ]
+    - Permissions for: /usr/local/etc/sudoers                 [ OK ]
+    - Permissions for: /usr/local/etc/sudoers.d/networkmgr    [ WARNING ]
+    - Permissions for: /usr/local/etc/sudoers.d/software-station  [ WARNING ]
+    - Permissions for: /usr/local/etc/sudoers.d/be-station    [ WARNING ]
+    - Permissions for: /usr/local/etc/sudoers.d/update-station  [ WARNING ]
+  - PAM password strength tools                               [ OK ]
+  - PAM configuration file (pam.conf)                         [ NOT FOUND ]
+  - PAM configuration files (pam.d)                           [ FOUND ]
+  - PAM modules                                               [ NOT FOUND ]
+  - LDAP module in PAM                                        [ NOT FOUND ]
+  - Determining default umask
+    - umask (/etc/profile and /etc/profile.d)                 [ OK ]
+    - umask (/etc/login.conf)                                 [ WEAK ]
+  - LDAP authentication support                               [ NOT ENABLED ]
+
+[+] Kerberos
+------------------------------------
+  - Check for Kerberos KDC and principals                     [ NOT FOUND ]
+
+[+] Shells
+------------------------------------
+  - Checking console TTYs                                     [ WARNING ]
+  - Checking shells from /etc/shells
+    Result: found 9 shells (valid shells: 9).
+    - Session timeout settings/tools                          [ NONE ]
+  - Checking default umask values
+    - Checking default umask in /etc/csh.cshrc                [ NONE ]
+    - Checking default umask in /etc/profile                  [ NONE ]
+
+[+] File systems
+------------------------------------
+  - Checking mount points
+    - Checking /home mount point                              [ OK ]
+    - Checking /tmp mount point                               [ OK ]
+    - Checking /var mount point                               [ SUGGESTION ]
+  - Querying ZFS mount points (mount -p)                      [ FOUND ]
+  - Query swap partitions (fstab)                             [ OK ]
+  - Testing swap partitions                                   [ OK ]
+  - Checking for old files in /tmp                            [ OK ]
+  - Checking /tmp sticky bit                                  [ OK ]
+  - Checking /var/tmp sticky bit                              [ OK ]
+
+[+] USB Devices
+------------------------------------
+
+[+] Storage
+------------------------------------
+
+[+] NFS
+------------------------------------
+  - Query rpc registered programs                             [ DONE ]
+  - Query NFS versions                                        [ DONE ]
+  - Query NFS protocols                                       [ DONE ]
+  - Check running NFS daemon                                  [ NOT FOUND ]
+
+[+] Name services
+------------------------------------
+  - Searching DNS domain name                                 [ FOUND ]
+      Domain name: blueharbor
+  - Checking /etc/hosts
+    - Duplicate entries in hosts file                         [ NONE ]
+    - Presence of configured hostname in /etc/hosts           [ NOT FOUND ]
+    - Hostname mapped to localhost                            [ NOT FOUND ]
+    - Localhost mapping to IP address                         [ OK ]
+
+[+] Ports and packages
+------------------------------------
+  - Searching package managers
+  - Checking package audit tool                               [ INSTALLED ]
+    Found: pkg audit
+
+[+] Networking
+------------------------------------
+  - Checking configured nameservers
+    - Testing nameservers
+      Nameserver: 10.10.20.2                                  [ SKIPPED ]
+      Nameserver: 8.8.8.8                                     [ SKIPPED ]
+    - Minimal of 2 responsive nameservers                     [ SKIPPED ]
+  - Checking default gateway                                  [ DONE ]
+  - Getting listening ports (TCP/UDP)                         [ DONE ]
+  - Checking promiscuous interfaces                           [ OK ]
+  - Checking waiting connections                              [ OK ]
+  - Checking status DHCP client                               [ NOT ACTIVE ]
+
+[+] Printers and Spools
+------------------------------------
+  - Checking chkprintcap                                      [ NOT FOUND ]
+  - Checking cups daemon                                      [ NOT FOUND ]
+  - Checking lp daemon                                        [ NOT RUNNING ]
+
+[+] Software: e-mail and messaging
+------------------------------------
+
+[+] Software: firewalls
+------------------------------------
+  - Checking IPFW status                                      [ RUNNING ]
+    - IPFW enabled in /etc/rc.conf                            [ YES ]
+  - Checking host based firewall                              [ ACTIVE ]
+
+[+] Software: webserver
+------------------------------------
+  - Checking Apache                                           [ NOT FOUND ]
+  - Checking nginx                                            [ FOUND ]
+    - Searching nginx configuration file                      [ FOUND ]
+grep: repetition-operator operand invalid
+    - Parsing configuration options
+        - /usr/local/etc/nginx/nginx.conf
+      - SSL configured                                        [ NO ]
+      - Checking log file configuration
+        - Missing log files (access_log)                      [ NO ]
+        - Disabled access logging                             [ NO ]
+        - Missing log files (error_log)                       [ NO ]
+        - Debugging mode on error_log                         [ NO ]
+
+[+] SSH Support
+------------------------------------
+lsof: WARNING: access /root/.lsof_web01: No such file or directory
+lsof: WARNING: created device cache file: /root/.lsof_web01
+  - Checking running SSH daemon                               [ FOUND ]
+
+[+] SNMP Support
+------------------------------------
+  - Checking running SNMP daemon                              [ NOT FOUND ]
+
+[+] Databases
+------------------------------------
+    No database engines found
+
+[+] LDAP Services
+------------------------------------
+  - Checking OpenLDAP instance                                [ NOT FOUND ]
+
+[+] PHP
+------------------------------------
+  - Checking PHP                                              [ NOT FOUND ]
+
+[+] Squid Support
+------------------------------------
+  - Checking running Squid daemon                             [ NOT FOUND ]
+
+[+] Logging and files
+------------------------------------
+  - Checking for a running log daemon                         [ OK ]
+    - Checking Syslog-NG status                               [ NOT FOUND ]
+    - Checking systemd journal status                         [ NOT FOUND ]
+    - Checking Metalog status                                 [ NOT FOUND ]
+    - Checking RSyslog status                                 [ FOUND ]
+    - Checking RFC 3195 daemon status                         [ NOT FOUND ]
+  - Checking remote logging                                   [ NOT ENABLED ]
+  - Checking /etc/newsyslog.conf                              [ FOUND ]
+    - Checking log directories (newsyslog.conf)               [ DONE ]
+    - Checking log files (newsyslog.conf)                     [ DONE ]
+  - Checking log directories (static list)                    [ DONE ]
+  - Checking open log files                                   [ DONE ]
+  - Checking deleted files in use                             [ DONE ]
+
+[+] Insecure services
+------------------------------------
+  - Installed inetd package                                   [ NOT FOUND ]
+  - Installed xinetd package                                  [ OK ]
+    - xinetd status                                           [ NOT ACTIVE ]
+  - Installed rsh client package                              [ OK ]
+  - Installed rsh server package                              [ OK ]
+  - Installed telnet client package                           [ OK ]
+  - Installed telnet server package                           [ NOT FOUND ]
+  - Checking NIS client installation                          [ OK ]
+  - Checking NIS server installation                          [ OK ]
+  - Checking TFTP client installation                         [ OK ]
+  - Checking TFTP server installation                         [ OK ]
+
+[+] Banners and identification
+------------------------------------
+  - /COPYRIGHT                                                [ FOUND ]
+  - /etc/COPYRIGHT                                            [ NOT FOUND ]
+  - /etc/issue                                                [ NOT FOUND ]
+  - /etc/issue.net                                            [ NOT FOUND ]
+
+[+] Scheduled tasks
+------------------------------------
+  - Checking crontab and cronjob files                        [ DONE ]
+
+[+] Accounting
+------------------------------------
+  - Checking accounting information                           [ NOT FOUND ]
+
+[+] Time and Synchronization
+------------------------------------
+  - NTP daemon found: ntpd                                    [ FOUND ]
+  - Checking for a running NTP daemon or client               [ OK ]
+  - Checking valid association ID's                           [ FOUND ]
+  - Checking high stratum ntp peers                           [ OK ]
+  - Checking unreliable ntp peers                             [ NONE ]
+  - Checking selected time source                             [ OK ]
+  - Checking time source candidates                           [ OK ]
+  - Checking falsetickers                                     [ OK ]
+
+[+] Cryptography
+------------------------------------
+  - Checking for expired SSL certificates [0/1]               [ NONE ]
+
+[+] Virtualization
+------------------------------------
+
+[+] Containers
+------------------------------------
+
+[+] Security frameworks
+------------------------------------
+  - Checking presence AppArmor                                [ NOT FOUND ]
+  - Checking presence SELinux                                 [ NOT FOUND ]
+  - Checking presence TOMOYO Linux                            [ NOT FOUND ]
+  - Checking presence grsecurity                              [ NOT FOUND ]
+  - Checking for implemented MAC framework                    [ NONE ]
+
+[+] Software: file integrity
+------------------------------------
+  - Checking file integrity tools
+    - mtree                                                   [ FOUND ]
+  - Checking presence integrity tool                          [ FOUND ]
+
+[+] Software: System tooling
+------------------------------------
+  - Checking automation tooling
+  - Automation tooling                                        [ NOT FOUND ]
+  - Checking for IDS/IPS tooling                              [ NONE ]
+
+[+] Software: Malware
+------------------------------------
+  - Malware software components                               [ NOT FOUND ]
+
+[+] File Permissions
+------------------------------------
+  - Starting file permissions check
+    File: /etc/crontab                                        [ SUGGESTION ]
+    File: /etc/group                                          [ OK ]
+    File: /etc/hosts.allow                                    [ OK ]
+    File: /etc/motd                                           [ OK ]
+    File: /etc/passwd                                         [ OK ]
+    File: /etc/ssh/sshd_config                                [ SUGGESTION ]
+    File: /etc/hosts.equiv                                    [ OK ]
+    Directory: /root/.ssh                                     [ OK ]
+    Directory: /etc/cron.d                                    [ SUGGESTION ]
+
+[+] Home directories
+------------------------------------
+  - Permissions of home directories                           [ WARNING ]
+  - Ownership of home directories                             [ OK ]
+  - Checking shell history files                              [ OK ]
+
+[+] Kernel Hardening
+------------------------------------
+  - Comparing sysctl key pairs with scan profile
+    - hw.kbd.keymap_restrict_change (exp: 4)                  [ DIFFERENT ]
+    - kern.sugid_coredump (exp: 0)                            [ OK ]
+    - net.inet.icmp.bmcastecho (exp: 0)                       [ OK ]
+    - net.inet.icmp.drop_redirect (exp: 1)                    [ DIFFERENT ]
+    - net.inet.ip.accept_sourceroute (exp: 0)                 [ OK ]
+    - net.inet.ip.forwarding (exp: 0)                         [ OK ]
+    - net.inet.ip.process_options (exp: 0)                    [ DIFFERENT ]
+    - net.inet.ip.random_id (exp: 1)                          [ DIFFERENT ]
+    - net.inet.ip.redirect (exp: 0)                           [ DIFFERENT ]
+    - net.inet.ip.sourceroute (exp: 0)                        [ OK ]
+    - net.inet.tcp.always_keepalive (exp: 0)                  [ DIFFERENT ]
+    - net.inet.tcp.blackhole (exp: 2)                         [ DIFFERENT ]
+    - net.inet.tcp.drop_synfin (exp: 1)                       [ DIFFERENT ]
+    - net.inet.tcp.icmp_may_rst (exp: 0)                      [ DIFFERENT ]
+    - net.inet.tcp.nolocaltimewait (exp: 1)                   [ DIFFERENT ]
+    - net.inet.tcp.path_mtu_discovery (exp: 0)                [ DIFFERENT ]
+    - net.inet.udp.blackhole (exp: 1)                         [ DIFFERENT ]
+    - net.inet6.icmp6.rediraccept (exp: 0)                    [ DIFFERENT ]
+    - net.inet6.ip6.forwarding (exp: 0)                       [ OK ]
+    - net.inet6.ip6.fw.enable (exp: 1)                        [ OK ]
+    - net.inet6.ip6.redirect (exp: 0)                         [ DIFFERENT ]
+    - security.bsd.hardlink_check_gid (exp: 1)                [ DIFFERENT ]
+    - security.bsd.hardlink_check_uid (exp: 1)                [ DIFFERENT ]
+    - security.bsd.see_other_gids (exp: 0)                    [ DIFFERENT ]
+    - security.bsd.see_other_uids (exp: 0)                    [ DIFFERENT ]
+    - security.bsd.stack_guard_page (exp: 1)                  [ OK ]
+    - security.bsd.unprivileged_proc_debug (exp: 0)           [ DIFFERENT ]
+    - security.bsd.unprivileged_read_msgbuf (exp: 0)          [ DIFFERENT ]
+
+[+] Hardening
+------------------------------------
+    - Installed compiler(s)                                   [ FOUND ]
+    - Installed malware scanner                               [ NOT FOUND ]
+
+[+] Custom tests
+------------------------------------
+  - Running custom tests...                                   [ NONE ]
+
+[+] Plugins (phase 2)
+------------------------------------
+
+================================================================================
+
+  -[ Lynis 3.1.7 Results ]-
+
+  Warnings (2):
+  ----------------------------
+  ! Found unprotected console in /etc/ttys [SHLL-6202]
+      https://cisofy.com/lynis/controls/SHLL-6202/
+
+  ! No vulnerability database available [PKGS-7381]
+    - Details  : pkg audit
+    - Solution : Run pkg audit -F
+      https://cisofy.com/lynis/controls/PKGS-7381/
+
+  Suggestions (13):
+  ----------------------------
+  * Determine if account is needed, as shell /usr/local/libexec/uucp/uucico does not exist [AUTH-9218]
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/AUTH-9218/
+
+  * Umask in /etc/login.conf could be more strict like 027 [AUTH-9328]
+    - Related resources
+      * Article: Set default file permissions on Linux with umask: https://linux-audit.com/filesystems/file-permissions/set-default-file-permissions-with-umask/
+      * Website: https://cisofy.com/lynis/controls/AUTH-9328/
+
+  * To decrease the impact of a full /var file system, place /var on a separate partition [FILE-6310]
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/FILE-6310/
+
+  * Add the IP name and FQDN to /etc/hosts for proper name resolving [NAME-4404]
+    - Related resources
+      * Article: Keeping your /etc/hosts file healthy: https://linux-audit.com/is-your-etc-hosts-file-healthy/
+      * Website: https://cisofy.com/lynis/controls/NAME-4404/
+
+  * Add HTTPS to nginx virtual hosts for enhanced protection of sensitive data and privacy [HTTP-6710]
+    - Related resources
+      * Article: Nginx security hardening guide: https://linux-audit.com/web/nginx-security-configuration-hardening-guide/
+      * Website: https://cisofy.com/lynis/controls/HTTP-6710/
+
+  * Enable logging to an external logging host for archiving purposes and additional protection [LOGG-2154]
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/LOGG-2154/
+
+  * Enable process accounting [ACCT-2754]
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/ACCT-2754/
+
+  * Determine if automation tools are present for system management [TOOL-5002]
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/TOOL-5002/
+
+  * Consider restricting file permissions [FILE-7524]
+    - Details  : See screen output or log file
+    - Solution : Use chmod to change file permissions
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/FILE-7524/
+
+  * Double check the permissions of home directories as some might be not strict enough. [HOME-9304]
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/HOME-9304/
+
+  * One or more sysctl values differ from the scan profile and could be tweaked [KRNL-6000]
+    - Solution : Change sysctl value or disable test (skip-test=KRNL-6000:<sysctl-key>)
+    - Related resources
+      * Article: Linux hardening with sysctl settings: https://linux-audit.com/linux-hardening-with-sysctl/
+      * Article: Overview of sysctl options and values: https://linux-audit.com/kernel/sysctl/
+      * Website: https://cisofy.com/lynis/controls/KRNL-6000/
+
+  * Harden compilers like restricting access to root user only [HRDN-7222]
+    - Related resources
+      * Article: Why remove compilers from your system?: https://linux-audit.com/software/why-remove-compilers-from-your-system/
+      * Website: https://cisofy.com/lynis/controls/HRDN-7222/
+
+  * Harden the system by installing at least one malware scanner, to perform periodic file system scans [HRDN-7230]
+    - Solution : Install a tool like rkhunter, chkrootkit, OSSEC, Wazuh
+    - Related resources
+      * Article: Antivirus for Linux: is it really needed?: https://linux-audit.com/malware/antivirus-for-linux-really-needed/
+      * Article: Monitoring Linux Systems for Rootkits: https://linux-audit.com/monitoring-linux-systems-for-rootkits/
+      * Website: https://cisofy.com/lynis/controls/HRDN-7230/
+
+  Follow-up:
+  ----------------------------
+  - Show details of a test (lynis show details TEST-ID)
+  - Check the logfile for all details (less /var/log/lynis.log)
+  - Read security controls texts (https://cisofy.com)
+  - Use --upload to upload data to central system (Lynis Enterprise users)
+
+================================================================================
+
+  Lynis security scan details:
+
+  Scan mode:
+  Normal [▆]  Forensics [ ]  Integration [ ]  Pentest [ ]
+
+  Lynis modules:
+  - Compliance status      [?]
+  - Security audit         [V]
+  - Vulnerability scan     [V]
+
+  Details:
+  Hardening index : 66 [#############       ]
+  Tests performed : 202
+  Plugins enabled : 0
+
+  Software components:
+  - Firewall               [V]
+  - Intrusion software     [X]
+  - Malware scanner        [X]
+
+  Files:
+  - Test and debug information      : /var/log/lynis.log
+  - Report data                     : /var/log/lynis-report.dat
+
+================================================================================
+
+  Notice: This version of Lynis is older than 6 months and might be outdated. Check the project page if a newer version is available.
+
+================================================================================
+
+  Notice: No OS entry was found in the end-of-life database
+
+  What to do:
+  Please submit a pull request on GitHub to include your OS version and the end date of this OS version is being supported
+  URL: https://github.com/CISOfy/lynis
+
+================================================================================
+
+  Lynis 3.1.7
+
+  Auditing, system hardening, and compliance for UNIX-based systems
+  (Linux, macOS, BSD, and others)
+
+  2007-2025, CISOfy - https://cisofy.com/lynis/
+  Enterprise support available (compliance, plugins, interface and tools)
+
+================================================================================
+
+  [TIP]: Enhance Lynis audits by adding your settings to custom.prf (see /usr/local/etc/lynis/default.prf for all settings)
+

@@ -1,0 +1,11 @@
+]633;E;curl -sI http://bh-trackit-fl.vercel.app;d0d5c0ee-3d68-42d6-bd3c-a1dab30b42b5]633;CHTTP/1.0 308 Permanent Redirect
+Content-Type: text/plain
+Location: https://bh-trackit-fl.vercel.app/
+Refresh: 0;url=https://bh-trackit-fl.vercel.app/
+server: Vercel
+---
+HTTP/2 200 
+age: 0
+cache-control: public, max-age=0, must-revalidate
+content-type: text/html; charset=utf-8
+date: Wed, 23 Dec 2026 02:26:12 GMT

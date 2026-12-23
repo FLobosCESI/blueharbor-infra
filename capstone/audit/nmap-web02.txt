@@ -1,0 +1,51 @@
+Starting Nmap 7.992 ( https://nmap.org ) at 2026-12-22 23:33 +0100
+Nmap scan report for 10.10.20.1
+Host is up (0.0015s latency).
+All 1000 scanned ports on 10.10.20.1 are in ignored states.
+Not shown: 1000 filtered tcp ports (no-response)
+MAC Address: 00:50:56:C0:00:08 (VMware)
+
+Nmap scan report for 10.10.20.2
+Host is up (0.00013s latency).
+Not shown: 999 closed tcp ports (reset)
+PORT   STATE SERVICE VERSION
+53/tcp open  domain  dnsmasq 2.89
+MAC Address: 00:50:56:F4:0D:8D (VMware)
+
+Nmap scan report for 10.10.20.20
+Host is up (0.00059s latency).
+Not shown: 995 filtered tcp ports (no-response)
+PORT     STATE SERVICE VERSION
+22/tcp   open  ssh     OpenSSH 10.0 (FreeBSD 20250801; protocol 2.0)
+80/tcp   open  http    nginx 1.30.8
+514/tcp  open  shell?
+3000/tcp open  http    Grafana http
+9090/tcp open  http    Golang net/http server (Go-IPFS json-rpc or InfluxDB API)
+MAC Address: 00:0C:29:D6:7C:B5 (VMware)
+Service Info: OS: FreeBSD; CPE: cpe:/o:freebsd:freebsd
+
+Nmap scan report for 10.10.20.30
+Host is up (0.00045s latency).
+Not shown: 993 filtered tcp ports (no-response)
+PORT     STATE  SERVICE    VERSION
+22/tcp   open   ssh        OpenSSH 10.0 (FreeBSD 20250801; protocol 2.0)
+80/tcp   closed http
+111/tcp  open   rpcbind
+514/tcp  open   shell?
+2049/tcp open   rpcbind
+3000/tcp closed ppp
+9090/tcp closed zeus-admin
+MAC Address: 00:0C:29:8E:AF:B2 (VMware)
+Service Info: OS: FreeBSD; CPE: cpe:/o:freebsd:freebsd
+
+Nmap scan report for 10.10.20.21
+Host is up (0.000079s latency).
+Not shown: 997 closed tcp ports (reset)
+PORT     STATE SERVICE    VERSION
+22/tcp   open  ssh        OpenSSH 10.0 (FreeBSD 20250801; protocol 2.0)
+80/tcp   open  http       nginx 1.30.8
+9100/tcp open  jetdirect?
+Service Info: OS: FreeBSD; CPE: cpe:/o:freebsd:freebsd
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 256 IP addresses (5 hosts up) scanned in 172.98 seconds

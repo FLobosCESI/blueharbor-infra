@@ -5,3 +5,10 @@
 .env
 __pycache__/
 .pytest_cache/
+.venv/
+kubectl
+minikube-linux-amd64
+checkov-results.txt
+checkov-dockerfile.txt
+checkov-k8s.txt
+checkov-json/
