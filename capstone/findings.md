@@ -46,18 +46,8 @@
 ### GitHub Security
 - Code scanning: no habilitado · Dependabot: desactivado · Secret scanning: 0 alertas abiertas y 0 cerradas
 
-
 ### Notas de la auditoria C.1 (integradas del remoto)
-
 Auditoría del 2026-12-22. Evidencias en `capstone/audit/`.
-| ID | Fuente | Activo | Hallazgo | Evidencia |
-| F-01 | lynis-web01.txt | WEB01 | <sugerencia de Lynis sin aplicar> | lynis-web01.txt |
-| F-03 | nmap-web02.txt | 10.10.20.0/24 | <puerto abierto no justificado> | nmap-web02.txt |
-| F-04 | checkov.txt | Repositorio | <check fallido> | checkov.txt |
-| F-05 | gitleaks.txt | Historial Git | <secreto detectado o ninguno> | gitleaks.txt |
-| F-06 | restic-snapshots.txt | Copias WEB01 | <antigüedad o retención> | restic-snapshots.txt |
-| F-07 | supabase-security-advisor.png | bh-trackit-dev | <aviso del Advisor> | supabase-security-advisor.png |
-| F-08 | github-security-tab.png | Repositorio | <alerta CodeQL o Dependabot> | github-security-tab.png |
 - Hardening index: <valor del grep>
 - Sugerencias relevantes: <lista>
 - Hardening index: 67 (197 tests, 0 plugins, Lynis 3.1.7)
@@ -71,7 +61,6 @@ Auditoría del 2026-12-22. Evidencias en `capstone/audit/`.
 - Snapshots: <n> · Último: <fecha>
 - Avisos por severidad: <n>
 - Code scanning: <n> · Dependabot: <n> · Secret scanning: <n>
-
 ## C.2 · Priorización L × I
 
 Escala del lab05: L 1-4, Impacto 1-4, Riesgo = L × I (1-16).
